@@ -17,8 +17,10 @@ Detect prompt injection, hidden instructions and data exfiltration before your a
 
 **`npm audit` for AI agent skills.** Check any `SKILL.md` for prompt injection, hidden instructions, data exfiltration and dangerous commands *before* you let an agent run it.
 
+Requires Python 3.10 or newer. Check your selected interpreter with `python --version`.
+
 ```bash
-pip install agent-skill-audit
+python -m pip install agent-skill-audit
 skillaudit ~/.claude/skills
 ```
 
