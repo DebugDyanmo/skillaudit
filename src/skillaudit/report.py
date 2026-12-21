@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+from pathlib import PurePosixPath, PureWindowsPath
 from typing import List
+from urllib.parse import quote
 
 from . import __version__
 from .rules import RULES, SPECIAL_RULES
@@ -66,6 +68,18 @@ def to_json(reports: List[SkillReport]) -> str:
     )
 
 
+def _artifact_uri(directory: str, filename: str) -> str:
+    """Serialize a scanner path as a SARIF URI reference."""
+    base = directory.replace("\\", "/").rstrip("/")
+    path = f"{base}/{filename}"
+    windows_path = PureWindowsPath(path)
+    if windows_path.is_absolute():
+        return windows_path.as_uri()
+    if path.startswith("/"):
+        return PurePosixPath(path).as_uri()
+    return quote(path.removeprefix("./"), safe="/")
+
+
 def to_sarif(reports: List[SkillReport]) -> str:
     rules = [
         {"id": r.id, "name": r.title, "shortDescription": {"text": r.title},
@@ -85,7 +99,7 @@ def to_sarif(reports: List[SkillReport]) -> str:
                 "message": {"text": f"{f.title}. {f.advice}"},
                 "locations": [{
                     "physicalLocation": {
-                        "artifactLocation": {"uri": f"{rep.path}/{f.file}".replace("\\", "/")},
+                        "artifactLocation": {"uri": _artifact_uri(rep.path, f.file)},
                         "region": {"startLine": max(f.line, 1)},
                     }
                 }],
@@ -95,7 +109,8 @@ def to_sarif(reports: List[SkillReport]) -> str:
         "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
         "runs": [{
             "tool": {"driver": {"name": "skillaudit", "version": __version__,
-                                "informationUri": "https://github.com/YOUR-USERNAME/skillaudit",
+                                "informationUri": "https://github.com/DebugDyanmo/skillaudit",
+                                "version": __version__,
                                 "rules": rules}},
             "results": results,
         }],

@@ -86,6 +86,15 @@ skillaudit . --format sarif > out.sarif   # GitHub code scanning
 
 Exit codes: `0` clean, `1` findings at or above `--fail-on` (default `high`), `2` usage error.
 
+### Export SARIF for code scanning
+
+Run the scan from the repository root with a relative path (such as
+`skillaudit ./skills --format sarif > out.sarif`) so findings refer to files
+relative to the checkout. Pass `out.sarif` to your code-scanning upload step.
+The scanner still returns its usual exit code, so configure the upload to run
+after a findings-related failure if you want those findings to appear in the
+code-scanning UI.
+
 ### Use in GitHub Actions
 
 ```yaml
